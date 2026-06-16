@@ -7,3 +7,5 @@ class Trade:
     seller_id: str
     price: float
     quantity: int
+
+    

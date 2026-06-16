@@ -3,12 +3,12 @@ from src.trade import Trade
 
 class Exchange:
     def __init__(self):
-        self.trade_history = []
         self.next_trade_id = 1
 
     def settle_day(self, orders, traders):
 
         waiting_orders = []
+        today_trades = []
 
         for order in orders:
 
@@ -70,7 +70,7 @@ class Exchange:
 
                 
 
-                self.trade_history.append(trade)
+                today_trades.append(trade)
                 self.next_trade_id += 1
 
                 waiting_orders.remove(best_match)
@@ -78,4 +78,4 @@ class Exchange:
             else:
                 waiting_orders.append(order)
 
-        return waiting_orders
+        return waiting_orders, today_trades
