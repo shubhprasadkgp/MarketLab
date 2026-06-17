@@ -47,15 +47,23 @@ class Exchange:
                 if order.action == "BUY":
                     buyer_id = order.trader_id
                     seller_id = best_match.trader_id
+
+                    buyer_order = order
+                    seller_order = best_match
+
                 else:
+
                     buyer_id = best_match.trader_id
                     seller_id = order.trader_id
+
+                    buyer_order = best_match
+                    seller_order = order
 
                 trade = Trade(
                     trade_id=self.next_trade_id,
                     buyer_id=buyer_id,
                     seller_id=seller_id,
-                    price=best_match.price,
+                    price=round((order.price + best_match.price) / 2, 2),
                     quantity=1
                 )
 
@@ -67,6 +75,9 @@ class Exchange:
 
                 seller.cash += trade.price
                 seller.shares -= trade.quantity
+
+                buyer.reserved_cash -= buyer_order.price
+                seller.reserved_shares -= seller_order.quantity
 
                 
 

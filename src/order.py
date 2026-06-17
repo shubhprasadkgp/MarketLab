@@ -7,3 +7,4 @@ class Order:
     action: str
     price: float
     quantity: int
+    age: int = 0
