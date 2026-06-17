@@ -2,17 +2,26 @@ from dataclasses import dataclass
 import random
 from src.order import Order
 
+
 @dataclass
 class Trader:
     trader_id: str
-    trader_type: str
     cash: float
     shares: int
 
-    def generate_order(self, market_price, order_id):
 
-        # 40% chance to do nothing
-        if random.random() < 0.4:
+@dataclass
+class RandomTrader(Trader):
+
+    def generate_order(
+        self,
+        market_price,
+        order_id,
+        price_history
+    ):
+
+        # 50% chance to do nothing
+        if random.random() < 0.5:
             return None
 
         possible_actions = []

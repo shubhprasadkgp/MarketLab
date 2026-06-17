@@ -1,30 +1,23 @@
 from src.order import Order
 from src.exchange import Exchange
-from src.trader import Trader
+from src.trader import Trader, RandomTrader
 
 
-t1 = Trader("T1", "Random", 1000, 5)
-t2 = Trader("T2", "Random", 1000, 5)
-t3 = Trader("T3", "Random", 1000, 5)
-t4 = Trader("T4", "Random", 1000, 5)
-t5 = Trader("T5", "Random", 1000, 5)
-t6 = Trader("T6", "Random", 1000, 5)
-t7 = Trader("T7", "Random", 1000, 5)
-t8 = Trader("T8", "Random", 1000, 5)
-t9 = Trader("T9", "Random", 1000, 5)
-t10 = Trader("T10", "Random", 1000, 5)
 
 traders = {
-    "T1": t1,
-    "T2": t2,
-    "T3": t3,
-    "T4": t4,
-    "T5": t5,
-    "T6": t6,
-    "T7": t7,
-    "T8": t8,
-    "T9": t9,
-    "T10": t10
+    trader.trader_id: trader
+    for trader in [
+        RandomTrader("T1", 1000, 5),
+        RandomTrader("T2", 1000, 5),
+        RandomTrader("T3", 1000, 5),
+        RandomTrader("T4", 1000, 5),
+        RandomTrader("T5", 1000, 5),
+        RandomTrader("T6", 1000, 5),
+        RandomTrader("T7", 1000, 5),
+        RandomTrader("T8", 1000, 5),
+        RandomTrader("T9", 1000, 5),
+        RandomTrader("T10", 1000, 5)
+    ]
 }
 
 market_price = 100
@@ -32,9 +25,14 @@ market_price = 100
 
 market_price = 100
 
+price_history = [market_price]
+
+totaltrades = 0
+leftovers = []
+
 for day in range(30):
 
-    orders = []
+    orders = leftovers.copy()
 
     order_id = 1
 
@@ -42,7 +40,8 @@ for day in range(30):
 
         order = trader.generate_order(
             market_price,
-            order_id
+            order_id,
+            price_history
         )
 
         if order:
@@ -60,9 +59,17 @@ for day in range(30):
             sum(trade.price for trade in today_trades)
             / len(today_trades)
         )
+        market_price = round(market_price, 2)
+
+    price_history.append(market_price)
 
     print(
         f"Day{day+1}: "
         f"T={len(today_trades)}, "
         f"Price={market_price}"
     )
+    totaltrades += len(today_trades)
+
+print(f"Leftovers: {len(leftovers)}")
+print(f"Total trades: {totaltrades}")
+print(f"\nPrice history: {price_history}")
