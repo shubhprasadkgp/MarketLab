@@ -1,6 +1,6 @@
 from src.order import Order
 from src.exchange import Exchange
-from src.trader import RandomTrader, MomentumTrader
+from src.trader import RandomTrader, MomentumTrader, MeanReversionTrader
 
 MAX_ORDER_AGE = 100
 INITIAL_CASH = 550
@@ -24,7 +24,9 @@ traders = {
         # RandomTrader("T9", INITIAL_CASH, 5),
         # RandomTrader("T10", INITIAL_CASH, 5),
         MomentumTrader("T9", INITIAL_CASH, 5, 5),
-        MomentumTrader("T10", INITIAL_CASH, 5, 5)
+        MomentumTrader("T10", INITIAL_CASH, 5, 5),
+        MeanReversionTrader("T11", INITIAL_CASH, 5, 5),
+        MeanReversionTrader("T12", INITIAL_CASH, 5, 5)
     ]
 }
 
@@ -136,6 +138,7 @@ for trader in traders.values():
 
 random_profit = 0
 momentum_profit = 0
+mean_reversion_profit = 0
 
 for i in range(1, 9):
     trader = traders[f"T{i}"]
@@ -147,5 +150,11 @@ for i in range(9, 11):
     wealth = trader.cash + trader.shares * market_price
     momentum_profit += wealth - 1050
 
+for i in range(11, 13):
+    trader = traders[f"T{i}"]
+    wealth = trader.cash + trader.shares * market_price
+    mean_reversion_profit += wealth - 1050
+
 print("Avg Random:", round(random_profit / 8, 2))
 print("Avg Momentum:", round(momentum_profit / 2, 2))
+print("Avg Mean Reversion:", round(mean_reversion_profit / 2, 2))

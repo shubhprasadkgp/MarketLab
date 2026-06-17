@@ -122,13 +122,9 @@ class MomentumTrader(Trader):
         else:
             return None
 
-        delta = 0.002
-        if action == "SELL":
-            delta = delta * -1
-
-        
+       
         price = round(
-            market_price * random.uniform(0.99 + delta, 1.01 + delta),
+            market_price * random.uniform(0.99, 1.01),
             2
         )
         # print(
@@ -154,3 +150,60 @@ class MomentumTrader(Trader):
             quantity=1
         )
         
+
+@dataclass
+class MeanReversionTrader(Trader):
+
+    lookback_days: int
+    threshold: float = 0.02
+
+    def generate_order(
+        self,
+        market_price,
+        order_id,
+        price_history
+    ):
+
+        if len(price_history) < self.lookback_days:
+            return None
+
+        window = price_history[-self.lookback_days:]
+
+        average_price = (
+            sum(window)
+            / len(window)
+        )
+
+        deviation = (market_price - average_price) / average_price
+
+        # Overpriced -> SELL
+        if deviation > self.threshold:
+
+            if self.available_shares() == 0:
+                return None
+
+            action = "SELL"
+
+        # Underpriced -> BUY
+        elif deviation < -self.threshold:
+
+            if self.available_cash() < market_price:
+                return None
+
+            action = "BUY"
+
+        else:
+            return None
+
+        price = round(
+            market_price * random.uniform(0.99, 1.01),
+            2
+        )
+
+        return Order(
+            order_id=order_id,
+            trader_id=self.trader_id,
+            action=action,
+            price=price,
+            quantity=1
+        )
