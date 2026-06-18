@@ -1,17 +1,18 @@
+import random
 from src.order import Order
 from src.exchange import Exchange
-from src.trader import RandomTrader, MomentumTrader, MeanReversionTrader
+from src.trader import RandomTrader, MomentumTrader, MeanReversionTrader, MarketMakerTrader
 
 
 
 
 
 
-MAX_ORDER_AGE = 50
 INITIAL_CASH = 550
 INITIAL_SHARES = 5
 INITIAL_PRICE = 100
 SIMULATION_DAYS = 100
+MAX_ORDER_AGE = 50
 
 traders = {
     trader.trader_id: trader
@@ -21,11 +22,19 @@ traders = {
         RandomTrader("T3", INITIAL_CASH, INITIAL_SHARES),
         RandomTrader("T4", INITIAL_CASH, INITIAL_SHARES),
         RandomTrader("T5", INITIAL_CASH, INITIAL_SHARES),
-        RandomTrader("T6", INITIAL_CASH, INITIAL_SHARES),
+        # RandomTrader("T6", INITIAL_CASH, INITIAL_SHARES),
+        MarketMakerTrader("T6", INITIAL_CASH, INITIAL_SHARES),
+
+        # RandomTrader("T7", INITIAL_CASH, INITIAL_SHARES),
+        # RandomTrader("T8", INITIAL_CASH, INITIAL_SHARES),
+        # RandomTrader("T9", INITIAL_CASH, INITIAL_SHARES),
+        # RandomTrader("T10", INITIAL_CASH, INITIAL_SHARES),
         MomentumTrader("T7", INITIAL_CASH, INITIAL_SHARES, 5),
         MomentumTrader("T8", INITIAL_CASH, INITIAL_SHARES, 5),
         MeanReversionTrader("T9", INITIAL_CASH, INITIAL_SHARES, 5),
         MeanReversionTrader("T10", INITIAL_CASH, INITIAL_SHARES, 5),
+        # RandomTrader("T9", INITIAL_CASH, INITIAL_SHARES),
+        # RandomTrader("T10", INITIAL_CASH, INITIAL_SHARES),
     ]
 }
 
@@ -84,7 +93,8 @@ for day in range(SIMULATION_DAYS):
             all_orders.append(order)
             order_id += 1
     
-    
+    random.shuffle(orders)
+
     leftovers, today_trades = exchange.settle_day(
         orders,
         traders
@@ -144,15 +154,21 @@ print(f"Total trades: {totaltrades}")
 random_profit = 0
 momentum_profit = 0
 mean_reversion_profit = 0
+market_maker_profit = 0
 
 # print("ten day gap price histories:")
 # for day in range(10, 101, 10):
 #     print(f"Day {day}: {price_history[day]}")
 
-for i in range(1, 7):
+for i in range(1, 6):
     trader = traders[f"T{i}"]
     wealth = trader.cash + trader.shares * market_price
     random_profit += wealth - (INITIAL_CASH + INITIAL_SHARES * INITIAL_PRICE)
+
+for i in range(6, 7):
+    trader = traders[f"T{i}"]
+    wealth = trader.cash + trader.shares * market_price
+    market_maker_profit += wealth - (INITIAL_CASH + INITIAL_SHARES * INITIAL_PRICE)
 
 for i in range(7, 9):
     trader = traders[f"T{i}"]
@@ -166,6 +182,29 @@ for i in range(9, 11):
 
 print("PRICE :", market_price)
 print("\n----- FINAL RESULTS -----")
-print("Avg Random:", round(random_profit / 6, 2))
+print("Avg Random:", round(random_profit / 5, 2))
+print("Avg Market Maker:", round(market_maker_profit / 1, 2))
 print("Avg Momentum:", round(momentum_profit / 2, 2))
 print("Avg Mean Reversion:", round(mean_reversion_profit / 2, 2), "\n")
+
+
+
+# # GRAPHING PRICE HISTORY
+# import matplotlib.pyplot as plt
+
+# plt.figure(figsize=(10, 5))
+
+# plt.plot(price_history)
+
+# plt.title("ReinforCents Lite Price Evolution")
+# plt.xlabel("Day")
+# plt.ylabel("Price")
+
+# plt.axhline(
+#     y=INITIAL_PRICE,
+#     linestyle="--"
+# )
+
+# plt.grid(True)
+
+# plt.show()

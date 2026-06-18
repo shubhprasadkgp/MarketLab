@@ -220,3 +220,56 @@ class MeanReversionTrader(Trader):
                 quantity=1
             )
         ]
+
+@dataclass
+class MarketMakerTrader(Trader):
+
+    spread: float = 0.01
+
+    def generate_orders(
+        self,
+        market_price,
+        price_history
+    ):
+
+        orders = []
+
+        buy_price = round(
+            market_price * (1 - self.spread),
+            2
+        )
+
+        sell_price = round(
+            market_price * (1 + self.spread),
+            2
+        )
+
+        if self.available_cash() >= buy_price:
+
+            self.reserved_cash += buy_price
+
+            orders.append(
+                Order(
+                    order_id=0,
+                    trader_id=self.trader_id,
+                    action="BUY",
+                    price=buy_price,
+                    quantity=1
+                )
+            )
+
+        if self.available_shares() > 0:
+
+            self.reserved_shares += 1
+
+            orders.append(
+                Order(
+                    order_id=0,
+                    trader_id=self.trader_id,
+                    action="SELL",
+                    price=sell_price,
+                    quantity=1
+                )
+            )
+
+        return orders
