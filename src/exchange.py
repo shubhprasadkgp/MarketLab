@@ -20,6 +20,10 @@ class Exchange:
                 if order.action == waiting_order.action:
                     continue
 
+                # prevent self-trading
+                if order.trader_id == waiting_order.trader_id:
+                    continue
+
                 # BUY arriving
                 if order.action == "BUY":
 
@@ -63,7 +67,7 @@ class Exchange:
                     trade_id=self.next_trade_id,
                     buyer_id=buyer_id,
                     seller_id=seller_id,
-                    price=round((order.price + best_match.price) / 2, 2),
+                    price=round(best_match.price, 2),
                     quantity=1
                 )
 

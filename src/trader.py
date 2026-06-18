@@ -21,16 +21,15 @@ class Trader:
 @dataclass
 class RandomTrader(Trader):
 
-    def generate_order(
+    def generate_orders(
         self,
         market_price,
-        order_id,
         price_history
     ):
 
         # 50% chance to do nothing
         if random.random() < 0.5:
-            return None
+            return []
 
         possible_actions = []
 
@@ -41,7 +40,7 @@ class RandomTrader(Trader):
             possible_actions.append("SELL")
 
         if len(possible_actions) == 0:
-            return None
+            return []
 
         action = random.choice(possible_actions)
 
@@ -55,28 +54,29 @@ class RandomTrader(Trader):
         else:
             self.reserved_shares += 1
 
-        return Order(
-            order_id=order_id,
-            trader_id=self.trader_id,
-            action=action,
-            price=price,
-            quantity=1
-        )
+        return [
+            Order(
+                order_id=0,
+                trader_id=self.trader_id,
+                action=action,
+                price=price,
+                quantity=1
+            )
+        ]
 
 @dataclass
 class MomentumTrader(Trader):
 
     lookback_days: int
 
-    def generate_order(
+    def generate_orders(
         self,
         market_price,
-        order_id,
         price_history
     ):
 
         if len(price_history) < self.lookback_days:
-            return None
+            return []
 
         window = price_history[-self.lookback_days:]
 
@@ -94,16 +94,20 @@ class MomentumTrader(Trader):
         start_price = window[0]
         end_price = window[-1]
 
-
+        trend_strength = (
+            (end_price - start_price)
+            / start_price
+        )
+        Threshold = 0.005
         # Upward momentum
         if (
             up_days > down_days
-            and
-            end_price > start_price
+            and end_price > start_price
+            and trend_strength > Threshold
         ):
 
             if self.available_cash() < market_price:
-                return None
+                return []
 
             action = "BUY"
 
@@ -112,15 +116,16 @@ class MomentumTrader(Trader):
             down_days > up_days
             and
             end_price < start_price
+            and trend_strength < -Threshold
         ):
 
             if self.available_shares() <= 0:
-                return None
+                return []
 
             action = "SELL"
 
         else:
-            return None
+            return []
 
        
         price = round(
@@ -142,13 +147,15 @@ class MomentumTrader(Trader):
             self.reserved_shares += 1
 
 
-        return Order(
-            order_id=order_id,
-            trader_id=self.trader_id,
-            action=action,
-            price=price,
-            quantity=1
-        )
+        return [
+            Order(
+                order_id=0,
+                trader_id=self.trader_id,
+                action=action,
+                price=price,
+                quantity=1
+            )
+        ]
         
 
 @dataclass
@@ -157,15 +164,14 @@ class MeanReversionTrader(Trader):
     lookback_days: int
     threshold: float = 0.02
 
-    def generate_order(
+    def generate_orders(
         self,
         market_price,
-        order_id,
         price_history
     ):
 
         if len(price_history) < self.lookback_days:
-            return None
+            return []
 
         window = price_history[-self.lookback_days:]
 
@@ -180,7 +186,7 @@ class MeanReversionTrader(Trader):
         if deviation > self.threshold:
 
             if self.available_shares() == 0:
-                return None
+                return []
 
             action = "SELL"
 
@@ -188,22 +194,29 @@ class MeanReversionTrader(Trader):
         elif deviation < -self.threshold:
 
             if self.available_cash() < market_price:
-                return None
+                return []
 
             action = "BUY"
 
         else:
-            return None
+            return []
 
         price = round(
             market_price * random.uniform(0.99, 1.01),
             2
         )
 
-        return Order(
-            order_id=order_id,
-            trader_id=self.trader_id,
-            action=action,
-            price=price,
-            quantity=1
-        )
+        if action == "BUY":
+            self.reserved_cash += price
+        else:
+            self.reserved_shares += 1
+
+        return [
+            Order(
+                order_id=0,
+                trader_id=self.trader_id,
+                action=action,
+                price=price,
+                quantity=1
+            )
+        ]

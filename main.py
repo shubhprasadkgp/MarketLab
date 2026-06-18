@@ -2,45 +2,49 @@ from src.order import Order
 from src.exchange import Exchange
 from src.trader import RandomTrader, MomentumTrader, MeanReversionTrader
 
-MAX_ORDER_AGE = 100
+
+
+
+
+
+MAX_ORDER_AGE = 50
 INITIAL_CASH = 550
-market_price = 100
-
-
-# final_prices = []
-# for i in range(20):
+INITIAL_SHARES = 5
+INITIAL_PRICE = 100
+SIMULATION_DAYS = 100
 
 traders = {
     trader.trader_id: trader
     for trader in [
-        RandomTrader("T1", INITIAL_CASH, 5),
-        RandomTrader("T2", INITIAL_CASH, 5),
-        RandomTrader("T3", INITIAL_CASH, 5),
-        RandomTrader("T4", INITIAL_CASH, 5),
-        RandomTrader("T5", INITIAL_CASH, 5),
-        RandomTrader("T6", INITIAL_CASH, 5),
-        RandomTrader("T7", INITIAL_CASH, 5),
-        RandomTrader("T8", INITIAL_CASH, 5),
-        # RandomTrader("T9", INITIAL_CASH, 5),
-        # RandomTrader("T10", INITIAL_CASH, 5),
-        MomentumTrader("T9", INITIAL_CASH, 5, 5),
-        MomentumTrader("T10", INITIAL_CASH, 5, 5),
-        MeanReversionTrader("T11", INITIAL_CASH, 5, 5),
-        MeanReversionTrader("T12", INITIAL_CASH, 5, 5)
+        RandomTrader("T1", INITIAL_CASH, INITIAL_SHARES),
+        RandomTrader("T2", INITIAL_CASH, INITIAL_SHARES),
+        RandomTrader("T3", INITIAL_CASH, INITIAL_SHARES),
+        RandomTrader("T4", INITIAL_CASH, INITIAL_SHARES),
+        RandomTrader("T5", INITIAL_CASH, INITIAL_SHARES),
+        RandomTrader("T6", INITIAL_CASH, INITIAL_SHARES),
+        MomentumTrader("T7", INITIAL_CASH, INITIAL_SHARES, 5),
+        MomentumTrader("T8", INITIAL_CASH, INITIAL_SHARES, 5),
+        MeanReversionTrader("T9", INITIAL_CASH, INITIAL_SHARES, 5),
+        MeanReversionTrader("T10", INITIAL_CASH, INITIAL_SHARES, 5),
     ]
 }
 
 
 
+market_price = 100
 
 price_history = [market_price]
+all_trades = []
+all_orders = []
+
 
 totaltrades = 0
 leftovers = []
+order_id = 1
 
 exchange = Exchange()
 
-for day in range(100):
+for day in range(SIMULATION_DAYS):
 
     for order in leftovers:
         order.age += 1
@@ -66,18 +70,18 @@ for day in range(100):
 
     orders = leftovers.copy()
 
-    order_id = 1
 
     for trader in traders.values():
 
-        order = trader.generate_order(
+        trader_orders = trader.generate_orders(
             market_price,
-            order_id,
             price_history
         )
 
-        if order:
+        for order in trader_orders:
+            order.order_id = order_id
             orders.append(order)
+            all_orders.append(order)
             order_id += 1
     
     
@@ -85,6 +89,8 @@ for day in range(100):
         orders,
         traders
     )
+
+    all_trades.extend(today_trades)
 
     if len(today_trades) > 0:
         market_price = (
@@ -110,20 +116,19 @@ for day in range(100):
 
 # final_prices.append(market_price);
 
-print("final market price:", market_price)
+
 
 print(f"Leftovers: {len(leftovers)}")
 print(f"Total trades: {totaltrades}")
-print("\n----- FINAL RESULTS -----")
 
-for trader in traders.values():
+# for trader in traders.values():
 
-    wealth = (
-        trader.cash +
-        trader.shares * market_price
-    )
+#     wealth = (
+#         trader.cash +
+#         trader.shares * market_price
+#     )
 
-    net_change = wealth - 1050
+#     net_change = wealth - (INITIAL_CASH + INITIAL_SHARES * INITIAL_PRICE)
 
     # print(
     #     trader.trader_id,
@@ -140,21 +145,27 @@ random_profit = 0
 momentum_profit = 0
 mean_reversion_profit = 0
 
-for i in range(1, 9):
+# print("ten day gap price histories:")
+# for day in range(10, 101, 10):
+#     print(f"Day {day}: {price_history[day]}")
+
+for i in range(1, 7):
     trader = traders[f"T{i}"]
     wealth = trader.cash + trader.shares * market_price
-    random_profit += wealth - 1050
+    random_profit += wealth - (INITIAL_CASH + INITIAL_SHARES * INITIAL_PRICE)
+
+for i in range(7, 9):
+    trader = traders[f"T{i}"]
+    wealth = trader.cash + trader.shares * market_price
+    momentum_profit += wealth - (INITIAL_CASH + INITIAL_SHARES * INITIAL_PRICE)
 
 for i in range(9, 11):
     trader = traders[f"T{i}"]
     wealth = trader.cash + trader.shares * market_price
-    momentum_profit += wealth - 1050
+    mean_reversion_profit += wealth - (INITIAL_CASH + INITIAL_SHARES * INITIAL_PRICE)
 
-for i in range(11, 13):
-    trader = traders[f"T{i}"]
-    wealth = trader.cash + trader.shares * market_price
-    mean_reversion_profit += wealth - 1050
-
-print("Avg Random:", round(random_profit / 8, 2))
+print("PRICE :", market_price)
+print("\n----- FINAL RESULTS -----")
+print("Avg Random:", round(random_profit / 6, 2))
 print("Avg Momentum:", round(momentum_profit / 2, 2))
-print("Avg Mean Reversion:", round(mean_reversion_profit / 2, 2))
+print("Avg Mean Reversion:", round(mean_reversion_profit / 2, 2), "\n")
