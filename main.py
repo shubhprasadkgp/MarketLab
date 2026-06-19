@@ -1,9 +1,17 @@
 import random
+import matplotlib.pyplot as plt
 from src.order import Order
 from src.exchange import Exchange
 from src.trader import RandomTrader, MomentumTrader, MeanReversionTrader, MarketMakerTrader
 
 
+plt.ion()
+fig, (ax1, ax2) = plt.subplots(
+    1,
+    2,
+    figsize=(13, 7),
+    gridspec_kw={"width_ratios": [3, 1]}
+)
 
 
 
@@ -11,30 +19,25 @@ from src.trader import RandomTrader, MomentumTrader, MeanReversionTrader, Market
 INITIAL_CASH = 550
 INITIAL_SHARES = 5
 INITIAL_PRICE = 100
-SIMULATION_DAYS = 100
-MAX_ORDER_AGE = 50
+SIMULATION_DAYS = 200
+MAX_ORDER_AGE = 20
 
 traders = {
     trader.trader_id: trader
     for trader in [
-        RandomTrader("T1", INITIAL_CASH, INITIAL_SHARES),
-        RandomTrader("T2", INITIAL_CASH, INITIAL_SHARES),
-        RandomTrader("T3", INITIAL_CASH, INITIAL_SHARES),
-        RandomTrader("T4", INITIAL_CASH, INITIAL_SHARES),
-        RandomTrader("T5", INITIAL_CASH, INITIAL_SHARES),
-        # RandomTrader("T6", INITIAL_CASH, INITIAL_SHARES),
-        MarketMakerTrader("T6", INITIAL_CASH, INITIAL_SHARES),
-
-        # RandomTrader("T7", INITIAL_CASH, INITIAL_SHARES),
-        # RandomTrader("T8", INITIAL_CASH, INITIAL_SHARES),
-        # RandomTrader("T9", INITIAL_CASH, INITIAL_SHARES),
-        # RandomTrader("T10", INITIAL_CASH, INITIAL_SHARES),
-        MomentumTrader("T7", INITIAL_CASH, INITIAL_SHARES, 5),
-        MomentumTrader("T8", INITIAL_CASH, INITIAL_SHARES, 5),
-        MeanReversionTrader("T9", INITIAL_CASH, INITIAL_SHARES, 5),
-        MeanReversionTrader("T10", INITIAL_CASH, INITIAL_SHARES, 5),
-        # RandomTrader("T9", INITIAL_CASH, INITIAL_SHARES),
-        # RandomTrader("T10", INITIAL_CASH, INITIAL_SHARES),
+        RandomTrader("R1", INITIAL_CASH, INITIAL_SHARES),
+        RandomTrader("R2", INITIAL_CASH, INITIAL_SHARES),
+        RandomTrader("R3", INITIAL_CASH, INITIAL_SHARES),
+        RandomTrader("R4", INITIAL_CASH, INITIAL_SHARES),
+        MarketMakerTrader("MM1", INITIAL_CASH, INITIAL_SHARES, 0.003),
+        MarketMakerTrader("MM2", INITIAL_CASH, INITIAL_SHARES, 0.005),
+        MomentumTrader("MT1", INITIAL_CASH, INITIAL_SHARES, 4),
+        MomentumTrader("MT2", INITIAL_CASH, INITIAL_SHARES, 8),
+        MeanReversionTrader("MR1", INITIAL_CASH, INITIAL_SHARES, 4),
+        MeanReversionTrader("MR2", INITIAL_CASH, INITIAL_SHARES, 8),
+        # MeanReversionTrader("FairValueTrader1", INITIAL_CASH, INITIAL_SHARES, SIMULATION_DAYS),
+        # MeanReversionTrader("FairValueTrader2", INITIAL_CASH, INITIAL_SHARES, SIMULATION_DAYS),
+        # MeanReversionTrader("FairValueTrader3", INITIAL_CASH, INITIAL_SHARES, SIMULATION_DAYS),
     ]
 }
 
@@ -79,6 +82,10 @@ for day in range(SIMULATION_DAYS):
 
     orders = leftovers.copy()
 
+    # if day == 180:
+    #     for trader in traders.values():
+    #         trader.cash -= 150
+
 
     for trader in traders.values():
 
@@ -110,6 +117,60 @@ for day in range(SIMULATION_DAYS):
         market_price = round(market_price, 2)
 
     price_history.append(market_price)
+    ax1.clear()
+
+    ax1.plot(price_history)
+    ax1.set_xlim(0, SIMULATION_DAYS)
+    ax1.set_ylim(min(95, min(price_history)) -2 , max(105, max(price_history)) + 2)
+    ax1.set_title("Market Price")
+    ax1.set_xlabel("Day")
+    ax1.set_ylabel("Price")
+    ax1.axhline(
+        y=INITIAL_PRICE,
+        linestyle="--"
+    )
+
+
+    ax2.clear()
+    ax2.axis("off")
+
+    wealth_text = f"CURRENT PRICE: {round(market_price, 2)}  \nTotal Trades: {totaltrades}\n\nLive Leaderboard:\n\n"
+
+    wealths = []
+
+    for trader in traders.values():
+
+        wealth = (
+            trader.cash +
+            trader.shares * market_price
+        )
+
+        wealths.append(
+            (wealth, trader.trader_id)
+        )
+
+    wealths.sort(reverse=True)
+
+    for wealth, trader_id in wealths:
+
+        wealth_text += (
+            f"{trader_id}: "
+            f"Current Wealth: {wealth:.2f}\n"
+            f"Cash={traders[trader_id].cash:.2f}, "
+            f"Shares={traders[trader_id].shares}\n\n"
+            # f"RC={traders[trader_id].reserved_cash:.2f}, "
+            # f"RS={traders[trader_id].reserved_shares}\n\n"
+        )
+
+    ax2.text(
+        0,
+        1,
+        wealth_text,
+        fontsize=9,
+        va="top"
+    )
+
+    plt.pause(0.05)
 
     # print(
     #     f"Day{day+1}: "
@@ -160,25 +221,25 @@ market_maker_profit = 0
 # for day in range(10, 101, 10):
 #     print(f"Day {day}: {price_history[day]}")
 
-for i in range(1, 6):
-    trader = traders[f"T{i}"]
-    wealth = trader.cash + trader.shares * market_price
-    random_profit += wealth - (INITIAL_CASH + INITIAL_SHARES * INITIAL_PRICE)
+# for i in range(1, 5):
+#     trader = traders[f"T{i}"]
+#     wealth = trader.cash + trader.shares * market_price
+#     random_profit += wealth - (INITIAL_CASH + INITIAL_SHARES * INITIAL_PRICE)
 
-for i in range(6, 7):
-    trader = traders[f"T{i}"]
-    wealth = trader.cash + trader.shares * market_price
-    market_maker_profit += wealth - (INITIAL_CASH + INITIAL_SHARES * INITIAL_PRICE)
+# for i in range(5, 7):
+#     trader = traders[f"T{i}"]
+#     wealth = trader.cash + trader.shares * market_price
+#     market_maker_profit += wealth - (INITIAL_CASH + INITIAL_SHARES * INITIAL_PRICE)
 
-for i in range(7, 9):
-    trader = traders[f"T{i}"]
-    wealth = trader.cash + trader.shares * market_price
-    momentum_profit += wealth - (INITIAL_CASH + INITIAL_SHARES * INITIAL_PRICE)
+# for i in range(7, 9):
+#     trader = traders[f"T{i}"]
+#     wealth = trader.cash + trader.shares * market_price
+#     momentum_profit += wealth - (INITIAL_CASH + INITIAL_SHARES * INITIAL_PRICE)
 
-for i in range(9, 11):
-    trader = traders[f"T{i}"]
-    wealth = trader.cash + trader.shares * market_price
-    mean_reversion_profit += wealth - (INITIAL_CASH + INITIAL_SHARES * INITIAL_PRICE)
+# for i in range(9, 11):    s
+#     trader = traders[f"T{i}"]
+#     wealth = trader.cash + trader.shares * market_price
+#     mean_reversion_profit += wealth - (INITIAL_CASH + INITIAL_SHARES * INITIAL_PRICE)
 
 print("PRICE :", market_price)
 print("\n----- FINAL RESULTS -----")
@@ -205,6 +266,13 @@ print("Avg Mean Reversion:", round(mean_reversion_profit / 2, 2), "\n")
 #     linestyle="--"
 # )
 
+# # plt.ylim(90, 110)
+
 # plt.grid(True)
 
 # plt.show()
+
+
+
+plt.ioff()
+plt.show()

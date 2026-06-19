@@ -28,7 +28,7 @@ class RandomTrader(Trader):
     ):
 
         # 50% chance to do nothing
-        if random.random() < 0.5:
+        if random.random() < 0.3:
             return []
 
         possible_actions = []
@@ -43,9 +43,11 @@ class RandomTrader(Trader):
             return []
 
         action = random.choice(possible_actions)
+        
+        delta = 0.02
 
         price = round(
-            market_price * random.uniform(0.95, 1.05),
+            market_price * random.uniform(1 - delta, 1 + delta),
             2
         )
         if action == "BUY":
@@ -74,11 +76,11 @@ class MomentumTrader(Trader):
         market_price,
         price_history
     ):
-
+    
         if len(price_history) < self.lookback_days:
-            return []
-
-        window = price_history[-self.lookback_days:]
+            window = price_history
+        else:
+            window = price_history[-self.lookback_days:]
 
         up_days = 0
         down_days = 0
@@ -98,7 +100,7 @@ class MomentumTrader(Trader):
             (end_price - start_price)
             / start_price
         )
-        Threshold = 0.005
+        Threshold = 0.003
         # Upward momentum
         if (
             up_days > down_days
@@ -162,18 +164,19 @@ class MomentumTrader(Trader):
 class MeanReversionTrader(Trader):
 
     lookback_days: int
-    threshold: float = 0.02
+    threshold: float = 0.005
 
     def generate_orders(
         self,
         market_price,
         price_history
     ):
-
+        window = []
         if len(price_history) < self.lookback_days:
-            return []
+            window = price_history
 
-        window = price_history[-self.lookback_days:]
+        else: 
+            window = price_history[-self.lookback_days:]
 
         average_price = (
             sum(window)
@@ -202,7 +205,7 @@ class MeanReversionTrader(Trader):
             return []
 
         price = round(
-            market_price * random.uniform(0.99, 1.01),
+            market_price * random.uniform(0.995, 1.005),
             2
         )
 
@@ -224,7 +227,7 @@ class MeanReversionTrader(Trader):
 @dataclass
 class MarketMakerTrader(Trader):
 
-    spread: float = 0.01
+    spread: float
 
     def generate_orders(
         self,
@@ -233,14 +236,16 @@ class MarketMakerTrader(Trader):
     ):
 
         orders = []
+        inventory = self.shares - 5
+        inventory_adjustment = inventory*0.001
 
         buy_price = round(
-            market_price * (1 - self.spread),
+            market_price * (1 - self.spread - inventory_adjustment),
             2
         )
 
         sell_price = round(
-            market_price * (1 + self.spread),
+            market_price * (1 + self.spread - inventory_adjustment),
             2
         )
 
