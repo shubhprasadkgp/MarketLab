@@ -4,7 +4,7 @@ from src.exchange import Exchange
 from src.trader import RandomTrader, MomentumTrader, MeanReversionTrader, MarketMakerTrader
 from src.rl_trader import RLTrader
 import pickle
-with open("models/qtable.pkl", "rb") as f:
+with open("models/qtable_V2.pkl", "rb") as f:
     q_table = pickle.load(f)
 
 
@@ -67,7 +67,7 @@ order_id = 1
 exchange = Exchange()
 
 
-# plt.pause(2)
+plt.pause(2)
 
 for day in range(SIMULATION_DAYS):
 
@@ -196,7 +196,7 @@ for day in range(SIMULATION_DAYS):
         va="top",
         fontfamily="monospace"  # Essential for keeping numeric columns aligned
     )
-    # plt.pause(0.05)
+    plt.pause(0.05)
 
     # print(
     #     f"Day{day+1}: "

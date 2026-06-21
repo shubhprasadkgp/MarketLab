@@ -1,6 +1,5 @@
 import pickle
-
-with open("models/qtable.pkl", "rb") as f:
+with open("models/qtable_V2.pkl", "rb") as f:
     q_table = pickle.load(f)
 
 from src.rl_trader import RLTrader
@@ -36,6 +35,7 @@ profits = {
 }
 
 total_rl_trades = 0
+total_rl_shares = 0
 
 for episode in range(200):
 
@@ -183,6 +183,7 @@ for episode in range(200):
         profits[trader_id] += profit
     
     total_rl_trades += episode_rl_trades
+    total_rl_shares += traders["RL1"].shares
     # Episode finished
 
 
@@ -217,4 +218,8 @@ for avg_profit, trader_id in results:
 print(
     f"Average RL trades per episode: "
     f"{total_rl_trades / 200:.2f}"
+)
+print(
+    f"Average RL shares per episode: "
+    f"{total_rl_shares / 200:.2f}"
 )

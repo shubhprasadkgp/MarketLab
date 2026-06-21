@@ -213,6 +213,6 @@ for episode in range(1000):
 
 import pickle
 
-with open("models/qtable.pkl", "wb") as f:
+with open("models/qtable_V2.pkl", "wb") as f:
     pickle.dump(q_table, f)
 
