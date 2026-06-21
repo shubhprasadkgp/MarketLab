@@ -44,7 +44,17 @@ for episode in range(1000):
     rl_trader.q_table = q_table
     rl_trader.epsilon = epsilon
 
+
+
+
+
     previous_wealth = (rl_trader.cash + rl_trader.shares * market_price)
+    previous_bnh_wealth = (INITIAL_CASH + INITIAL_SHARES * market_price)
+
+
+
+
+
 
 
     totaltrades = 0
@@ -132,12 +142,28 @@ for episode in range(1000):
 
         totaltrades += len(today_trades)
 
+
+
+
+
+
         current_wealth = (
             rl_trader.cash +
             rl_trader.shares * market_price
         )
+        current_bnh_wealth = (
+            INITIAL_CASH +
+            INITIAL_SHARES * market_price
+        )
 
-        reward = current_wealth - previous_wealth
+
+
+
+
+
+
+
+        reward = (current_wealth - previous_wealth) - (current_bnh_wealth - previous_bnh_wealth)
 
         next_state = rl_trader.discretize_state(
             rl_trader.get_state(
@@ -153,7 +179,18 @@ for episode in range(1000):
             next_state
         )
 
+
+
+
+
+
         previous_wealth = current_wealth
+        previous_bnh_wealth = current_bnh_wealth
+
+
+
+
+
 
     # Episode finished
 
@@ -176,6 +213,6 @@ for episode in range(1000):
 
 import pickle
 
-with open("qtable.pkl", "wb") as f:
+with open("models/qtable.pkl", "wb") as f:
     pickle.dump(q_table, f)
 

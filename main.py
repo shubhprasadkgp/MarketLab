@@ -1,8 +1,12 @@
 import random
 import matplotlib.pyplot as plt
-from src.order import Order
 from src.exchange import Exchange
 from src.trader import RandomTrader, MomentumTrader, MeanReversionTrader, MarketMakerTrader
+from src.rl_trader import RLTrader
+import pickle
+with open("models/qtable.pkl", "rb") as f:
+    q_table = pickle.load(f)
+
 
 
 plt.ion()
@@ -22,6 +26,8 @@ INITIAL_PRICE = 100
 SIMULATION_DAYS = 200
 MAX_ORDER_AGE = 20
 
+
+
 traders = {
     trader.trader_id: trader
     for trader in [
@@ -35,6 +41,7 @@ traders = {
         MomentumTrader("MT2", INITIAL_CASH, INITIAL_SHARES, 8),
         MeanReversionTrader("MR1", INITIAL_CASH, INITIAL_SHARES, 4),
         MeanReversionTrader("MR2", INITIAL_CASH, INITIAL_SHARES, 8),
+        RLTrader("RL1", INITIAL_CASH, INITIAL_SHARES)
         # MeanReversionTrader("FairValueTrader1", INITIAL_CASH, INITIAL_SHARES, SIMULATION_DAYS),
         # MeanReversionTrader("FairValueTrader2", INITIAL_CASH, INITIAL_SHARES, SIMULATION_DAYS),
         # MeanReversionTrader("FairValueTrader3", INITIAL_CASH, INITIAL_SHARES, SIMULATION_DAYS),
@@ -48,13 +55,19 @@ market_price = 100
 price_history = [market_price]
 all_trades = []
 all_orders = []
+rl_trader = traders["RL1"]
 
+rl_trader.q_table = q_table
+rl_trader.epsilon = 0
 
 totaltrades = 0
 leftovers = []
 order_id = 1
 
 exchange = Exchange()
+
+
+# plt.pause(2)
 
 for day in range(SIMULATION_DAYS):
 
@@ -118,59 +131,72 @@ for day in range(SIMULATION_DAYS):
 
     price_history.append(market_price)
     ax1.clear()
-
-    ax1.plot(price_history)
+    
+    # 1. Base market line: Sleek slate-gray/dark blue
+    ax1.plot(price_history, color='#2c3e50', linewidth=2, alpha=0.85)
+    
+    # 2. Vertical dashboard line: Subtle tracker guide
+    ax1.axvline(x=len(price_history)-1, color='#bdc3c7', linestyle=':', linewidth=1, alpha=0.5)
+    
+    # 3. The Current Point: Hollow neon-green ring with a solid center (glowing radar)
+    ax1.plot(
+        len(price_history) - 1, price_history[-1], 
+        marker='o', 
+        markerfacecolor='#2ecc71',   # Vibrant neon green center
+        markeredgecolor='#27ae60',   # Darker green border
+        markersize=10, 
+        markeredgewidth=2
+    )
+    
+    # Keep your structural configs
     ax1.set_xlim(0, SIMULATION_DAYS)
-    ax1.set_ylim(min(95, min(price_history)) -2 , max(105, max(price_history)) + 2)
-    ax1.set_title("Market Price")
+    ax1.set_ylim(min(95, min(price_history)) - 2, max(105, max(price_history)) + 2)
+    ax1.set_title("Market Price Simulation", fontsize=12, fontweight='bold', pad=10)
     ax1.set_xlabel("Day")
     ax1.set_ylabel("Price")
-    ax1.axhline(
-        y=INITIAL_PRICE,
-        linestyle="--"
+    ax1.axhline(y=INITIAL_PRICE, linestyle="--", color='#e74c3c', alpha=0.5, linewidth=1.2) # Crimson baseline
+    ax1.grid(True, linestyle='--', alpha=0.5) # Subtle grid background
+
+
+    # ------------------ UPDATED LEADERBOARD BLOCK ------------------
+    wealth_text = (
+        f"== MARKET TERMINAL ==\n"
+        f"PRICE:  ${market_price:.2f}\n"
+        f"TRADES: {totaltrades}\n"
+        f"---------------------\n\n"
+        f"LIVE LEADERBOARD:\n\n"
     )
 
-
-    ax2.clear()
-    ax2.axis("off")
-
-    wealth_text = f"CURRENT PRICE: {round(market_price, 2)}  \nTotal Trades: {totaltrades}\n\nLive Leaderboard:\n\n"
-
     wealths = []
-
     for trader in traders.values():
-
         wealth = (
             trader.cash +
             trader.shares * market_price
         )
+        wealths.append((wealth, trader.trader_id))
 
-        wealths.append(
-            (wealth, trader.trader_id)
-        )
-
-    wealths.sort(reverse=True)
+    # wealths.sort(reverse=True)
 
     for wealth, trader_id in wealths:
-
+        t = traders[trader_id]
         wealth_text += (
-            f"{trader_id}: "
-            f"Current Wealth: {wealth:.2f}\n"
-            f"Cash={traders[trader_id].cash:.2f}, "
-            f"Shares={traders[trader_id].shares}\n\n"
-            # f"RC={traders[trader_id].reserved_cash:.2f}, "
-            # f"RS={traders[trader_id].reserved_shares}\n\n"
+            f"{trader_id:<4} Net Worth: {wealth:.2f}\n"
+            f"     Cash={t.cash:.2f}, Shares={t.shares}\n"
+            f"     RC={t.reserved_cash:.2f}, RS={t.reserved_shares}\n\n"
         )
 
+    # Clean the axis and update the text frame cleanly
+    ax2.clear()
+    ax2.axis("off")
     ax2.text(
         0,
         1,
         wealth_text,
-        fontsize=9,
-        va="top"
+        fontsize=7,
+        va="top",
+        fontfamily="monospace"  # Essential for keeping numeric columns aligned
     )
-
-    plt.pause(0.05)
+    # plt.pause(0.05)
 
     # print(
     #     f"Day{day+1}: "
