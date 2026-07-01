@@ -1,0 +1,31 @@
+V1:
+reward = current_wealth - previous_wealth (or just wealth_change)
+
+V2:
+reward = wealth_change - buy_n_hold_wealth_change
+
+v3:
+reward = (wealth_change - buy_n_hold_wealth_change) - k*abs(shares-initial_shares) {k = 0.005}
+
+v3.1:
+reward = (same as v3) {k = 0.02}
+
+v4:
+reward = ((alpha + beta)*wealth_change - (beta)*buy_n_hold_wealth_change) - k*abs(shares-initial_shares)
+{k = 0.005, beta = 1, alpha = 0.1}
+
+X: (v4 only on randoms)
+
+v5:
+reward = ((alpha + beta)*wealth_change - (beta)*buy_n_hold_wealth_change) - k*(shares-initial_shares)**2
+{consts same as v4}
+
+v5.1:
+reward = (beta)*buy_n_hold_wealth_change - k*(shares-initial_shares)**4
+{k=0.001}
+
+#1 V4
+#2 V2
+#3 V3
+#4 V1
+#5 V3.1

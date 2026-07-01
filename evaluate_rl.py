@@ -1,5 +1,5 @@
 import pickle
-with open("models/qtable_V2.pkl", "rb") as f:
+with open("models/qtable_V4.4.pkl", "rb") as f:
     q_table = pickle.load(f)
 
 from src.rl_trader import RLTrader
@@ -19,6 +19,7 @@ profits = {
     "R2": 0,
     "R3": 0,
     "R4": 0,
+    # "R5": 0,
     # "R6": 0,
     # "R7": 0,
     # "R8": 0,
@@ -37,22 +38,26 @@ profits = {
 total_rl_trades = 0
 total_rl_shares = 0
 
-for episode in range(200):
+total_price_sum = 0
+min_price = 1000
+max_price = 0
+
+for episode in range(400):
 
     episode_rl_trades = 0
 
     if episode % 10 == 0:
-        progress = episode / 200
-        filled = int(progress * 20)
+        progress = episode / 400
+        filled = int(progress * 40)
 
         bar = (
             "█" * filled +
-            "-" * (20 - filled)
+            "-" * (40 - filled)
         )
 
         print(
             f"\r[{bar}] "
-            f"{episode}/200",
+            f"{episode}/400",
             end=""
         )
 
@@ -184,6 +189,10 @@ for episode in range(200):
     
     total_rl_trades += episode_rl_trades
     total_rl_shares += traders["RL1"].shares
+
+    total_price_sum += market_price
+    min_price = min(min_price, market_price)
+    max_price = max(max_price, market_price)
     # Episode finished
 
 
@@ -201,7 +210,7 @@ results = []
 for trader_id, total_profit in profits.items():
 
     results.append(
-        (total_profit / 200, trader_id)
+        (total_profit / 400, trader_id)
     )
 
 results.sort(reverse=True)
@@ -217,9 +226,17 @@ for avg_profit, trader_id in results:
 
 print(
     f"Average RL trades per episode: "
-    f"{total_rl_trades / 200:.2f}"
+    f"{total_rl_trades / 400:.2f}"
 )
 print(
     f"Average RL shares per episode: "
-    f"{total_rl_shares / 200:.2f}"
+    f"{total_rl_shares / 400:.2f}"
+)
+print(
+    f"Average Final Price: "
+    f"{total_price_sum / 400:.2f}"
+)
+print(
+    f"Final Price range: "
+    f"{min_price:.2f} - {max_price:.2f}"
 )

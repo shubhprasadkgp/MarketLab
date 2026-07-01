@@ -69,10 +69,10 @@ class RLTrader(Trader):
 
         def bucket_return(x):
 
-            if x < -0.01:
+            if x < -0.005:
                 return 0
 
-            elif x > 0.01:
+            elif x > 0.005:
                 return 2
 
             return 1

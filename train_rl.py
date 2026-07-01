@@ -159,11 +159,21 @@ for episode in range(1000):
 
 
 
+        alpha = 2.2
+        # beta = 5
+        k = 0.0004
 
-
-
-
-        reward = (current_wealth - previous_wealth) - (current_bnh_wealth - previous_bnh_wealth)
+        reward = (
+            alpha * (current_wealth - previous_wealth)
+            # + beta * (
+            #     (current_wealth - previous_wealth)
+            #     - (current_bnh_wealth - previous_bnh_wealth)
+            # )
+            - k * (
+                rl_trader.shares
+                - rl_trader.initial_shares
+            )**6
+        )
 
         next_state = rl_trader.discretize_state(
             rl_trader.get_state(
@@ -213,6 +223,6 @@ for episode in range(1000):
 
 import pickle
 
-with open("models/qtable_V2.pkl", "wb") as f:
+with open("models/qtable_V5.3.pkl", "wb") as f:
     pickle.dump(q_table, f)
 
